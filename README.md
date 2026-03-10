@@ -30,3 +30,4 @@ archive/                # Gamle testfiler
 pip install -r requirements.txt
 python src/fruit_detector.py
 ```
+# test
