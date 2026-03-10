@@ -1,0 +1,125 @@
+import time
+import cv2
+from picamera2 import Picamera2
+from ultralytics import YOLO
+
+# =========================
+# CONFIG
+# =========================
+MODEL_PATH = "yolo26n.pt"
+FRUIT_CLASSES = [46, 47, 49]  # banana, apple, orange
+
+CAM_W, CAM_H = 640, 480       # BIG speed-up vs 1280x720
+IMGSZ = 480                    # try 416, 480, 512
+CONF_THRES = 0.50
+IOU_THRES  = 0.55
+MAX_DET    = 20
+
+RUN_DETECT_EVERY_N = 2         # 1 = every frame, 2 = every other frame
+
+# =========================
+# INIT CAMERA
+# =========================
+picam2 = Picamera2()
+picam2.preview_configuration.main.size = (CAM_W, CAM_H)
+picam2.preview_configuration.main.format = "RGB888"
+picam2.preview_configuration.align()
+picam2.configure("preview")
+picam2.start()
+
+# =========================
+# INIT MODEL
+# =========================
+model = YOLO(MODEL_PATH)
+
+# Warmup
+frame0 = picam2.capture_array()
+_ = model(frame0, imgsz=IMGSZ, conf=CONF_THRES, iou=IOU_THRES, classes=FRUIT_CLASSES, verbose=False)
+
+# =========================
+# STATE
+# =========================
+prev_t = time.time()
+fps = 0.0
+frame_i = 0
+
+# cached detections (so we can skip inference some frames)
+cached_boxes = []  # list of (x1,y1,x2,y2, conf, cls_id)
+
+cv2.namedWindow("Fruit Detector", cv2.WINDOW_NORMAL)
+
+try:
+    while True:
+        frame_rgb = picam2.capture_array()
+
+        do_detect = (frame_i % RUN_DETECT_EVERY_N == 0)
+
+        if do_detect:
+            results = model(
+                frame_rgb,
+                imgsz=IMGSZ,
+                conf=CONF_THRES,
+                iou=IOU_THRES,
+                classes=FRUIT_CLASSES,
+                max_det=MAX_DET,
+                verbose=False
+            )
+            r = results[0]
+            cached_boxes = []
+
+            if r.boxes is not None and len(r.boxes) > 0:
+                xyxy = r.boxes.xyxy.cpu().numpy()
+                conf = r.boxes.conf.cpu().numpy()
+                cls  = r.boxes.cls.cpu().numpy().astype(int)
+
+                for (x1, y1, x2, y2), p, c in zip(xyxy, conf, cls):
+                    cached_boxes.append((int(x1), int(y1), int(x2), int(y2), float(p), int(c)))
+
+        # Convert RGB->BGR for OpenCV display/drawing
+        frame_bgr = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR)
+
+        # Count + draw boxes
+        counts = {"banana": 0, "apple": 0, "orange": 0}
+
+        for x1, y1, x2, y2, p, c in cached_boxes:
+            name = model.names[c]
+            if name in counts:
+                counts[name] += 1
+
+            # draw bbox
+            cv2.rectangle(frame_bgr, (x1, y1), (x2, y2), (0, 255, 0), 2)
+            cv2.putText(frame_bgr, f"{name} {p:.2f}", (x1, max(20, y1 - 8)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+
+        # FPS
+        now = time.time()
+        dt = now - prev_t
+        prev_t = now
+        if dt > 0:
+            fps = 0.9 * fps + 0.1 * (1.0 / dt)
+
+        # Overlay counters
+        y = 30
+        cv2.putText(frame_bgr, f"FPS: {fps:.1f}", (10, y),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
+        y += 30
+        cv2.putText(frame_bgr, f"banana: {counts['banana']}", (10, y),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
+        y += 30
+        cv2.putText(frame_bgr, f"apple:  {counts['apple']}", (10, y),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
+        y += 30
+        cv2.putText(frame_bgr, f"orange: {counts['orange']}", (10, y),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
+
+        cv2.imshow("Fruit Detector", frame_bgr)
+
+        key = cv2.waitKey(1) & 0xFF
+        if key == ord("q") or key == 27:
+            break
+
+        frame_i += 1
+
+finally:
+    cv2.destroyAllWindows()
+    picam2.stop()
