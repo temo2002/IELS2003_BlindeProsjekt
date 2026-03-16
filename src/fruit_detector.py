@@ -4,7 +4,7 @@ from picamera2 import Picamera2
 from ultralytics import YOLO
 
 # =========================
-# CONFIG
+# CONFIG Temo legend
 # =========================
 MODEL_PATH = "yolo26n.pt"
 FRUIT_CLASSES = [46, 47, 49]  # banana, apple, orange
