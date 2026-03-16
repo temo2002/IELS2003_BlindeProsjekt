@@ -24,7 +24,7 @@ def zoneCompute(x1,x2):
      elif(cx < 428):
          return "midt", cx
      else:
-        return "høyre", cx
+        return "hoyre", cx
 
 # =========================
 # INIT CAMERA
