@@ -17,6 +17,15 @@ MAX_DET    = 20
 
 RUN_DETECT_EVERY_N = 2         # 1 = every frame, 2 = every other frame
 
+def zoneCompute(x1,x2):
+     cx = (x1+x2)/2
+     if(cx <= 213):
+         return "venstre", cx
+     elif(cx < 428):
+         return "midt", cx
+     else:
+        return "høyre", cx
+
 # =========================
 # INIT CAMERA
 # =========================
@@ -74,6 +83,7 @@ try:
 
                 for (x1, y1, x2, y2), p, c in zip(xyxy, conf, cls):
                     cached_boxes.append((int(x1), int(y1), int(x2), int(y2), float(p), int(c)))
+                
 
         # Convert RGB->BGR for OpenCV display/drawing
         frame_bgr = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR)
@@ -82,14 +92,19 @@ try:
         counts = {"banana": 0, "apple": 0, "orange": 0}
 
         for x1, y1, x2, y2, p, c in cached_boxes:
-            name = model.names[c]
+            sone,cx = zoneCompute(x1, x2)
+            name = model.names[c]   
             if name in counts:
                 counts[name] += 1
+
 
             # draw bbox
             cv2.rectangle(frame_bgr, (x1, y1), (x2, y2), (0, 255, 0), 2)
             cv2.putText(frame_bgr, f"{name} {p:.2f}", (x1, max(20, y1 - 8)),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+            
+
+            
 
         # FPS
         now = time.time()
