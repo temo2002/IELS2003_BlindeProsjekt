@@ -102,6 +102,8 @@ try:
             cv2.rectangle(frame_bgr, (x1, y1), (x2, y2), (0, 255, 0), 2)
             cv2.putText(frame_bgr, f"{name} {p:.2f}", (x1, max(20, y1 - 8)),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+            cv2.putText(frame_bgr, sone, (x1, y2 + 20),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
             
 
             
