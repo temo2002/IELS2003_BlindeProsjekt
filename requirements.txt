@@ -1,3 +1,5 @@
+#Setup: python3 -m venv --system-site-packages
+~/Desktop/yolo_env_new && pip install simplejpeg --upgrade
 ultralytics
 picamera2
 opencv-python
