@@ -1,66 +1,82 @@
-# IELS2003 – Blindeprosjekt
+# BlindeProsjekt – IELS2003
 
-Bærbart hjelpemiddel for blinde og svaksynte.
-Bruker kamera og YOLO-objektdeteksjon for å identifisere frukt,
-og kommuniserer posisjon via lyd og haptisk feedback.
+> Bærbart hjelpemiddel for blinde og svaksynte som bruker YOLO-objektdeteksjon
+> til å identifisere frukt og kommunisere posisjon via lyd og haptisk feedback.
+
+---
 
 ## Gruppe
-- Temmam Nabil Altaie
-- Jacob F. Hansson
-- Erling Kvalø
+| Navn | Rolle |
+|------|-------|
+| Temmam Nabil Altaie | Software, deteksjon, TTS |
+| Jacob F. Hansson | ToF-sensor, vibrasjonsmotorer |
+| Erling Kvalø | Fysisk design, 3D-print |
+
+---
 
 ## Hardware
-- Raspberry Pi 5
-- RPi-kamera
-- ToF-sensor (planlagt)
-- Vibrasjonsmotor (planlagt)
-- Høyttaler + mikrofon (planlagt)
+| Komponent | Status |
+|-----------|--------|
+| Raspberry Pi 5 | ✅ |
+| RPi-kamera | ✅ |
+| AI HAT | Planlagt |
+| ToF-sensor | Planlagt |
+| Vibrasjonsmotorer | Planlagt |
+| Høyttaler + mikrofon | Planlagt |
 
-## Struktur
+---
+
+## Prosjektstruktur
 ```
-Detection_AI_HAT/
-├── object_detection_location.py    
-├── object_detection_trigger.py
-src/
-├── fruit_detector.py           # Optimalisert YOLO-deteksjon med bounding box-caching
-├── fruit_tracker.py            # YOLO-deteksjon med stabil frukt-tracking og telling
-├── vibration_controller.py     # GPIO-oppsett for vibrasjonsmotorer - prototype -> lgpio BIB
-└── web_stream.py               # Flask-basert webstream av deteksjon
-
-archive/                # Gamle testfiler
-```
-
-
-## Git kommandoer for flow
-```
-                                Ved start:
--------------------------------------------------------------------------
-git status                          #For å sjekke status
-
-git pull                            #For å oppdatere til siste versjon
--------------------------------------------------------------------------
-
-
-                                Ved slutt:
--------------------------------------------------------------------------
-git add .                           #For å stage alle filene:
-
-git commit -m "Skriv melding"       #For å commite med melding
-
-git push                            #For å pushe endringene
--------------------------------------------------------------------------
-```
-## Alias bash
-```
-yolo                #Åpner yolo venv
-blindeprosjekt      #Navigerer til Documents/Blindeprosjekt
-tailscale_run       #Kjører tailscale
-tailscale_status    #Sjekke tailscale statur
+BlindeProsjekt/
+├── src/
+│   ├── fruit_detector.py           # YOLO-deteksjon med soneinndeling
+│   ├── fruit_tracker.py            # YOLO med stabil tracking og telling
+│   ├── vibration_controller.py     # GPIO-prototype (lgpio)
+│   ├── vibration_controller_pwm.py # PCA9685-basert vibrasjonskontroll
+│   └── web_stream.py               # Flask-webstream av deteksjon
+├── Detection_AI_HAT/
+│   ├── object_detection_location.py
+│   └── object_detection_trigger.py
+├── archive/                        # Gamle testfiler
+└── requirements.txt
 ```
 
+---
 
 ## Kom i gang
+
 ```bash
+# Aktiver virtuelt miljø
+source yolo_venv/bin/activate   # alias: yolo
+
+# Installer avhengigheter
 pip install -r requirements.txt
+
+# Kjør deteksjon
 python src/fruit_detector.py
 ```
+
+---
+
+## Git-workflow
+
+```bash
+# Ved start
+git pull
+
+# Ved slutt
+git add .
+git commit -m "feat: beskrivelse"
+git push
+```
+
+---
+
+## RPi5-aliaser
+| Alias | Beskrivelse |
+|-------|-------------|
+| `yolo` | Aktiverer yolo_venv |
+| `blindeprosjekt` | Navigerer til prosjektmappen |
+| `tailscale_run` | Starter Tailscale |
+| `tailscale_status` | Sjekker Tailscale-status |
