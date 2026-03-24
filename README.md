@@ -27,6 +27,24 @@ src/
 archive/                # Gamle testfiler
 ```
 
+
+## Git kommandoer for flow
+```
+----------------------------------
+For å stage alle filene:
+    git add .
+For å commite med melding:
+    git commit -m "Skriv melding"
+For å pushe endringene:
+    git push
+
+----------------------------------
+For å sjekke status:
+    git status
+For å oppdatere til siste versjon:
+    git pull
+```
+
 ## Kom i gang
 ```bash
 pip install -r requirements.txt
