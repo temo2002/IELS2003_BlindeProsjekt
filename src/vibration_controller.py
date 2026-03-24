@@ -15,12 +15,14 @@ def setup_gpio(pins):
         lgpio.gpio_claim_output(h, pin)
     return h
 
-#Trigger GPIO-pinnene til riktig sone, og aktiverer dem
-def trigger_vibration(h, pins, sone):
-    pin = pins[sone]
-    lgpio.gpio_write(h, pin, HIGH)
 
 #Resetter GPIO-pinnene - deaktiverer dem
 def reset_vibration(h, pins):
     for reset, pin in pins.items():
         lgpio.gpio_write(h, pin, LOW)
+
+#Trigger GPIO-pinnene til riktig sone, og aktiverer dem
+def trigger_vibration(h, pins, sone):
+    pin = pins[sone]
+    lgpio.gpio_write(h, pin, HIGH)
+    reset_vibration()
