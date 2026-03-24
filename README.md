@@ -18,6 +18,9 @@ og kommuniserer posisjon via lyd og haptisk feedback.
 
 ## Struktur
 ```
+Detection_AI_HAT/
+├── object_detection_location.py    
+├── object_detection_trigger.py
 src/
 ├── fruit_detector.py           # Optimalisert YOLO-deteksjon med bounding box-caching
 ├── fruit_tracker.py            # YOLO-deteksjon med stabil frukt-tracking og telling
