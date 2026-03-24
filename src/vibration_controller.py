@@ -8,9 +8,8 @@ LOW = 0
 
 #Setter opp pins som output gjennom lgpio-biblioteket
 def setup_gpio(pins):
-    
     h = lgpio.gpiochip_open(CHIP)
-
+    
     for sone, pin in pins.items():
         lgpio.gpio_claim_output(h, pin)
     return h
