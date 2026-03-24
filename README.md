@@ -19,9 +19,11 @@ og kommuniserer posisjon via lyd og haptisk feedback.
 ## Struktur
 ```
 src/
-├── fruit_detector.py   # Optimalisert YOLO-deteksjon med bounding box-caching
-├── fruit_tracker.py    # YOLO-deteksjon med stabil frukt-tracking og telling
-└── web_stream.py       # Flask-basert webstream av deteksjon
+├── fruit_detector.py           # Optimalisert YOLO-deteksjon med bounding box-caching
+├── fruit_tracker.py            # YOLO-deteksjon med stabil frukt-tracking og telling
+├── vibration_controller.py     # GPIO-oppsett for vibrasjonsmotorer - prototype -> lgpio BIB
+└── web_stream.py               # Flask-basert webstream av deteksjon
+
 archive/                # Gamle testfiler
 ```
 
