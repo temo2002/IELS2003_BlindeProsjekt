@@ -49,9 +49,15 @@ git commit -m "Skriv melding"       #For å commite med melding
 
 git push                            #For å pushe endringene
 -------------------------------------------------------------------------
-
-
 ```
+## Alias bash
+```
+yolo                #Åpner yolo venv
+blindeprosjekt      #Navigerer til Documents/Blindeprosjekt
+tailscale_run       #Kjører tailscale
+tailscale_status    #Sjekke tailscale statur
+```
+
 
 ## Kom i gang
 ```bash
