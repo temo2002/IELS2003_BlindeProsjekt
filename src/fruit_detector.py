@@ -2,6 +2,7 @@ import time
 import cv2
 from picamera2 import Picamera2
 from ultralytics import YOLO
+from vibration_controller_pwm import setup_pca9685, trigger_vibration, CHANNELS
 
 # =========================
 # CONFIG Temo legend
@@ -154,4 +155,5 @@ try:
 
 finally:
     cv2.destroyAllWindows()
-    picam2.stop()
+    if picam2 is not None:
+        picam2.stop()
