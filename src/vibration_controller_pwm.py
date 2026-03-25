@@ -28,7 +28,7 @@ def set_channel(pca, channel, duty):
 
 def reset_vibration(pca, channels):
     """Nullstiller alle vibrasjonskanaler (slår av alle motorer)."""
-    for channs in CHANNELS.values():
+    for channs in channels.values():
         set_channel(pca, channs, RESET)
 
 
