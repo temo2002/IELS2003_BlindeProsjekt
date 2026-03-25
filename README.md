@@ -74,14 +74,14 @@ git push
 ---
 
 ## RPi5-aliaser
+
+> Disse aliasene kjøres **på RPi5**, ikke på PC.
+
 | Alias | Beskrivelse |
 |-------|-------------|
 | `yolo` | Aktiverer yolo_venv |
 | `blindeprosjekt` | Navigerer til prosjektmappen |
-| `tailscale_run` | Starter Tailscale |
-| `tailscale_status` | Sjekker Tailscale-status |
+| `tailscale_run` | Starter Tailscale – **må kjøres før SSH fra eksternt nettverk** |
+| `tailscale_status` | Sjekker Tailscale-tilkoblingsstatus |
 
-
-## PC-git test
-La til pc git 
-+ ny test
+> SSH til RPi5 fungerer fra alle nettverk så lenge `tailscale_run` er kjørt.
