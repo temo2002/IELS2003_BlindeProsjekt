@@ -85,3 +85,5 @@ git push
 | `tailscale_status` | Sjekker Tailscale-tilkoblingsstatus |
 
 > SSH til RPi5 fungerer fra alle nettverk så lenge `tailscale_run` er kjørt.
+
++ test
