@@ -7,7 +7,7 @@ import busio
 import adafruit_pca9685
 
 RESET = 0       # Duty cycle for av (motor stopper)
-MAX_DUTY = 4095 # Duty cycle for fullt på (12-bit maks)
+MAX_DUTY = 65535 # Duty cycle for fullt på (16-bit maks)
 
 # Kanal-mapping: sonenavn -> PCA9685-kanal
 CHANNELS = {"venstre": 0, "midt": 1, "hoyre": 2}
@@ -38,4 +38,4 @@ def trigger_vibration(pca, channels, sone):
     sone: "venstre", "midt" eller "hoyre"
     """
     reset_vibration(pca, channels)
-    set_channel(pca, CHANNELS[sone], MAX_DUTY)
+    set_channel(pca, channels[sone], MAX_DUTY)
