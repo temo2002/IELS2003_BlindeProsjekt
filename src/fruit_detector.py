@@ -29,6 +29,8 @@ def zoneCompute(x1,x2):
 # =========================
 # INIT CAMERA
 # =========================
+
+#Try blokk
 picam2 = None
 try:
     picam2 = Picamera2()
