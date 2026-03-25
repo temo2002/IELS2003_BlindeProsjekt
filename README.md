@@ -80,3 +80,7 @@ git push
 | `blindeprosjekt` | Navigerer til prosjektmappen |
 | `tailscale_run` | Starter Tailscale |
 | `tailscale_status` | Sjekker Tailscale-status |
+
+
+## PC-git test
+La til pc git
