@@ -1,5 +1,6 @@
 import time
 import cv2
+import sys
 from picamera2 import Picamera2
 from ultralytics import YOLO
 from vibration_controller_pwm import setup_pca9685, trigger_vibration, CHANNELS
@@ -45,6 +46,7 @@ except Exception as e:
     print(f"Feil ved oppstart grunnet: {e}")
     if picam2 is not None:
         picam2.stop()
+        sys.exit(1)
 
 
 # =========================
@@ -76,9 +78,9 @@ frame_i = 0
 # cached detections (so we can skip inference some frames)
 cached_boxes = []  # list of (x1,y1,x2,y2, conf, cls_id)
 
-cv2.namedWindow("Fruit Detector", cv2.WINDOW_NORMAL)
 
 try:
+    cv2.namedWindow("Fruit Detector", cv2.WINDOW_NORMAL)
     while True:
         frame_rgb = picam2.capture_array()
 
