@@ -42,10 +42,12 @@ try:
 
 except Exception as e:
     print(f"Feil ved oppstart grunnet: {e}")
-
-finally:
     if picam2 is not None:
         picam2.stop()
+
+
+    
+        
 
 
 
