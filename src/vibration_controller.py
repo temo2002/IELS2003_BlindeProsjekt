@@ -24,4 +24,4 @@ def reset_vibration(h, pins):
 def trigger_vibration(h, pins, sone):
     pin = pins[sone]
     lgpio.gpio_write(h, pin, HIGH)
-    reset_vibration()
+    reset_vibration(h, pin)
