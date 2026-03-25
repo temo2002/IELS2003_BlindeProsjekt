@@ -46,7 +46,7 @@ except Exception as e:
     print(f"Feil ved oppstart grunnet: {e}")
     if picam2 is not None:
         picam2.stop()
-        sys.exit(1)
+    sys.exit(1)
 
 
 # =========================
