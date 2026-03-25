@@ -29,24 +29,23 @@ def zoneCompute(x1,x2):
 # =========================
 # INIT CAMERA
 # =========================
-picam2 = none
+picam2 = None
 try:
     picam2 = Picamera2()
+    picam2.preview_configuration.main.size = (CAM_W, CAM_H)
+    picam2.preview_configuration.main.format = "RGB888"
+    picam2.preview_configuration.align()
+    picam2.configure("preview")
     picam2.start()
 
-except Exeption as e:
+except Exception as e:
     print(f"Feil ved oppstart grunnet: {e}")
 
 finally:
     if picam2 is not None:
         picam2.stop()
 
-picam2 = Picamera2()
-picam2.preview_configuration.main.size = (CAM_W, CAM_H)
-picam2.preview_configuration.main.format = "RGB888"
-picam2.preview_configuration.align()
-picam2.configure("preview")
-picam2.start()
+
 
 # =========================
 # INIT MODEL
