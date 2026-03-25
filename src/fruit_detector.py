@@ -47,9 +47,14 @@ except Exception as e:
         picam2.stop()
 
 
-    
-        
-
+# =========================
+# INIT PCA9685
+# =========================
+pwmBoard = None
+try:
+    pwmBoard = setup_pca9685()
+except Exception as e:
+    print(f"Feil ved PCA9685-oppstart: {e}")
 
 
 # =========================
@@ -108,7 +113,9 @@ try:
         counts = {"banana": 0, "apple": 0, "orange": 0}
 
         for x1, y1, x2, y2, p, c in cached_boxes:
-            sone,cx = zoneCompute(x1, x2)
+            sone, cx = zoneCompute(x1, x2)
+            if pwmBoard is not None:
+                trigger_vibration(pwmBoard, CHANNELS, sone)
             name = model.names[c]   
             if name in counts:
                 counts[name] += 1
