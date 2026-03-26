@@ -30,15 +30,20 @@
 ```
 BlindeProsjekt/
 ├── src/
-│   ├── fruit_detector.py           # YOLO-deteksjon med soneinndeling
-│   ├── fruit_tracker.py            # YOLO med stabil tracking og telling
-│   ├── vibration_controller.py     # GPIO-prototype (lgpio)
-│   ├── vibration_controller_pwm.py # PCA9685-basert vibrasjonskontroll
-│   └── web_stream.py               # Flask-webstream av deteksjon
+│   ├── fruit_detector.py                               # YOLO-deteksjon med soneinndeling
+|   ├── tts_controller.py                               # TTS-Piper integrasjon
+│   └── vibration_controller_pwm.py                     # PCA9685-basert vibrasjonskontroll
 ├── Detection_AI_HAT/
-│   ├── object_detection_location.py
-│   └── object_detection_trigger.py
-├── archive/                        # Gamle testfiler
+│   ├── object_detection_location.py                    #Detection med AI-hat
+│   └── object_detection_trigger.py                     #Detection med AI-hat
+├── archive/                                            # Gamle testfiler
+│   ├── web_stream.py                                   # Flask-webstream av deteksjon
+│   ├── fruit_tracker.py                                # YOLO med stabil tracking og telling
+│   └── vibration_controller.py                         # GPIO-prototype (lgpio)
+├── Diverse/                                            # Gamle testfiler
+│   ├── 16-channel-pwm-servo-driver.pdf                 # PWM_Datablad
+│   ├── PCA9685.pdf                                     # PWM_Datablad
+│   └── Vibmotor_datablad.pdf                           # Vibmotor_Datablad
 └── requirements.txt
 ```
 
