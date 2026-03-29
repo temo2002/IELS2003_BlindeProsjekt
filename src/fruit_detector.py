@@ -12,7 +12,7 @@ MODEL_PATH = "yolo26n.pt"
 FRUIT_CLASSES = [46, 47, 49]  # banana, apple, orange
 
 CAM_W, CAM_H = 1280, 720       # BIG speed-up vs 1280x720 test
-IMGSZ = 416                    # try 416, 480, 512
+IMGSZ = 640                    # try 416, 480, 512
 CONF_THRES = 0.50
 IOU_THRES  = 0.55
 MAX_DET    = 20
