@@ -19,20 +19,18 @@ MAX_DET    = 20
 
 RUN_DETECT_EVERY_N = 2         # 1 = every frame, 2 = every other frame
 
-def zoneCompute(x1,x2):
-     cx = (x1+x2)/2
-     if(cx <= 213):
-         return "venstre", cx
-     elif(cx < 428):
-         return "midt", cx
-     else:
+def zoneCompute(x1, x2):
+    cx = (x1 + x2) / 2
+    if cx <= 213:
+        return "venstre", cx
+    elif cx < 428:
+        return "midt", cx
+    else:
         return "hoyre", cx
 
 # =========================
 # INIT CAMERA
 # =========================
-
-#Try blokk
 picam2 = None
 try:
     picam2 = Picamera2()
@@ -75,8 +73,9 @@ prev_t = time.time()
 fps = 0.0
 frame_i = 0
 
-# cached detections (so we can skip inference some frames)
 cached_boxes = []  # list of (x1,y1,x2,y2, conf, cls_id)
+last_detection = set()
+this_frame = set()
 
 
 try:
@@ -106,32 +105,35 @@ try:
 
                 for (x1, y1, x2, y2), p, c in zip(xyxy, conf, cls):
                     cached_boxes.append((int(x1), int(y1), int(x2), int(y2), float(p), int(c)))
-                
 
         # Convert RGB->BGR for OpenCV display/drawing
         frame_bgr = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR)
 
         # Count + draw boxes
         counts = {"banana": 0, "apple": 0, "orange": 0}
+        this_frame = set()
 
         for x1, y1, x2, y2, p, c in cached_boxes:
             sone, cx = zoneCompute(x1, x2)
             if pwmBoard is not None:
                 trigger_vibration(pwmBoard, CHANNELS, sone)
-            name = model.names[c]   
+            name = model.names[c]
             if name in counts:
                 counts[name] += 1
 
+            this_frame.add((name, sone))
 
             # draw bbox
             cv2.rectangle(frame_bgr, (x1, y1), (x2, y2), (0, 255, 0), 2)
             cv2.putText(frame_bgr, f"{name} {p:.2f}", (x1, max(20, y1 - 8)),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
             cv2.putText(frame_bgr, sone, (x1, y2 + 20),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
-            
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
 
-            
+        if this_frame != last_detection:
+            for name, sone in this_frame:
+                print(f"{name}: {sone}")
+            last_detection = this_frame
 
         # FPS
         now = time.time()
@@ -166,3 +168,5 @@ finally:
     cv2.destroyAllWindows()
     if picam2 is not None:
         picam2.stop()
+
+#Last opp til git
