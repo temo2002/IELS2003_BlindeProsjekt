@@ -11,8 +11,8 @@ from vibration_controller_pwm import setup_pca9685, trigger_vibration, CHANNELS
 MODEL_PATH = "yolo26n.pt"
 FRUIT_CLASSES = [46, 47, 49]  # banana, apple, orange
 
-CAM_W, CAM_H = 640, 480       # BIG speed-up vs 1280x720
-IMGSZ = 480                    # try 416, 480, 512
+CAM_W, CAM_H = 1280, 720       # BIG speed-up vs 1280x720 test
+IMGSZ = 416                    # try 416, 480, 512
 CONF_THRES = 0.50
 IOU_THRES  = 0.55
 MAX_DET    = 20
