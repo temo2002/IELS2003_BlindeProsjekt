@@ -11,9 +11,9 @@ from vibration_controller_pwm import setup_pca9685, trigger_vibration, CHANNELS
 MODEL_PATH = "yolo26n.pt"
 FRUIT_CLASSES = [46, 47, 49]  # banana, apple, orange
 
-CAM_W, CAM_H = 640, 480       # BIG speed-up vs 1280x720
-IMGSZ = 480                    # try 416, 480, 512
-CONF_THRES = 0.50
+CAM_W, CAM_H = 1280, 720       # BIG speed-up vs 1280x720 Må fikse kontraster
+IMGSZ = 640                    # try 416, 480, 512
+CONF_THRES = 0.40
 IOU_THRES  = 0.55
 MAX_DET    = 20
 
@@ -21,9 +21,9 @@ RUN_DETECT_EVERY_N = 2         # 1 = every frame, 2 = every other frame
 
 def zoneCompute(x1, x2):
     cx = (x1 + x2) / 2
-    if cx <= 213:
+    if cx <= (CAM_W / 3):
         return "venstre", cx
-    elif cx < 428:
+    elif cx < (2*CAM_W / 3):
         return "midt", cx
     else:
         return "hoyre", cx
@@ -169,4 +169,4 @@ finally:
     if picam2 is not None:
         picam2.stop()
 
-#Last opp til git
+
