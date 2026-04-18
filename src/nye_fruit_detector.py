@@ -165,4 +165,4 @@ finally:
     cv2.destroyAllWindows()
     if picam2 is not None:
         picam2.stop()
-#Sjekk at git fungerer - Tilbake i trondheim
+#Sjekk at git fungerer - Tilbake i trondheim etter Italia og LG42
