@@ -1,7 +1,7 @@
 import time
 import cv2
 import sys
-from picamera2 import Picamera2
+#from picamera2 import Picamera2
 from ultralytics import YOLO
 from vibration_controller_pwm import setup_pca9685, trigger_vibration, CHANNELS
 
