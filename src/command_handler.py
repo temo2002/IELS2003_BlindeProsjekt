@@ -1,6 +1,14 @@
+import os
+import anthropic
 import tts_controller
 
-_KOMMANDOER = ["hva ser du", "skann", "hva er dette", "beskriv"]
+_client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+
+_SYSTEM = """Du er et hjelpemiddel for blinde og svaksynte.
+Et kamera med YOLO-objektdeteksjon ser omgivelsene og du får beskjed om hva som er i bildet.
+Svar alltid kort og naturlig på norsk bokmål, maks én setning.
+Hvis brukeren spør hva du ser, beskriv det som er i bildet.
+Hvis ingenting er i bildet, si at du ikke ser noe."""
 
 _SONE_TEKST = {
     "venstre": "til venstre",
@@ -10,15 +18,25 @@ _SONE_TEKST = {
 
 
 def tolk(tekst: str, deteksjoner: list[tuple[str, str]]) -> None:
-    tekst = tekst.lower().strip()
-    if not any(k in tekst for k in _KOMMANDOER):
-        return
-    svar = _beskriv(deteksjoner)
-    tts_controller.speak(svar)
+    if deteksjoner:
+        synsfeld = ", ".join(
+            f"{frukt} {_SONE_TEKST.get(sone, sone)}" for frukt, sone in deteksjoner
+        )
+    else:
+        synsfeld = "ingenting"
 
+    melding = f"Kameraet ser: {synsfeld}.\nBrukeren sa: \"{tekst}\""
 
-def _beskriv(deteksjoner: list[tuple[str, str]]) -> str:
-    if not deteksjoner:
-        return "jeg ser ingenting"
-    deler = [f"{frukt} {_SONE_TEKST.get(sone, sone)}" for frukt, sone in deteksjoner]
-    return "jeg ser " + " og ".join(deler)
+    try:
+        respons = _client.messages.create(
+            model="claude-haiku-4-5-20251001",
+            max_tokens=100,
+            system=_SYSTEM,
+            messages=[{"role": "user", "content": melding}],
+        )
+        svar = respons.content[0].text.strip()
+        print(f"[Claude] {svar}")
+        tts_controller.speak(svar)
+    except Exception as e:
+        print(f"[Claude] Feil: {e}")
+        tts_controller.speak("beklager, noe gikk galt")
