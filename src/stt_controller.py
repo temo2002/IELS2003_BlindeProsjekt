@@ -9,7 +9,7 @@ from gpiozero import Button
 
 SAMPLE_RATE = 16000
 GPIO_PIN = 17
-WHISPER_MODEL = "tiny"
+WHISPER_MODEL = "base"
 MAX_RECORD_SEC = 10
 
 _model: WhisperModel | None = None
