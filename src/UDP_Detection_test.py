@@ -3,6 +3,8 @@ import socket
 from ultralytics import YOLO
 
 import tts_controller
+import stt_controller
+import command_handler
 
 # --- UDP & ESP32 Configuration ---
 ESP32_IP = "192.168.1.234"
@@ -36,6 +38,7 @@ def motor_til_sone(motor_index: int) -> str:
 
 print("Starting Headless Fruit Detection. Press Ctrl+C to stop.")
 tts_controller.init_piper()
+stt_controller.init_stt()
 
 try:
     while True:
@@ -47,6 +50,7 @@ try:
         results = model(frame, verbose=False)
         active_motors: set[int] = set()
         active_tts_keys: set[tuple] = set()
+        current_detections: list[tuple[str, str]] = []
 
         for box in results[0].boxes:
             cls_id = int(box.cls[0])
@@ -61,11 +65,17 @@ try:
                 frukt = FRUIT_CLASSES[cls_id]
                 sone = motor_til_sone(motor_index)
                 active_tts_keys.add((frukt, sone))
+                current_detections.append((frukt, sone))
 
                 tts_controller.trigger_tts(frukt, sone)
                 print(f"[{frukt.upper()}] Center X: {x_center:.1f}px -> Motor {motor_index} ({sone})")
 
         tts_controller.reset_debounce(active_tts_keys)
+
+        kommando = stt_controller.get_command()
+        if kommando:
+            print(f"[STT] Hørte: '{kommando}'")
+            command_handler.tolk(kommando, current_detections)
 
         for i in range(NUM_MOTORS):
             set_motor(i, 2048 if i in active_motors else 0)
