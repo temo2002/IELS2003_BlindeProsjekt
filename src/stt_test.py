@@ -1,28 +1,16 @@
-import numpy as np
-import sounddevice as sd
-from faster_whisper import WhisperModel
+import time
+import stt_controller
 
-SAMPLE_RATE = 16000
-OPPTAK_SEK = 3
+stt_controller.init_stt()
 
-print("Laster modell...")
-model = WhisperModel("tiny", device="cpu")
-print(f"Klar. Tar opp {OPPTAK_SEK} sek om gangen. Trykk Ctrl+C for å stoppe.\n")
+print("Hold GPIO 17-knappen, si noe på norsk, slipp knappen.")
+print("Trykk Ctrl+C for å avslutte.\n")
 
 try:
     while True:
-        print("Lytter...")
-        audio = sd.rec(int(OPPTAK_SEK * SAMPLE_RATE), samplerate=SAMPLE_RATE, channels=1, dtype="float32")
-        sd.wait()
-        audio = audio.flatten()
-
-        segments, _ = model.transcribe(audio, language="no", beam_size=1)
-        tekst = " ".join(s.text.strip() for s in segments).strip()
-
-        if tekst:
-            print(f"Hørte: '{tekst}'\n")
-        else:
-            print("(ingenting)\n")
-
+        kommando = stt_controller.get_command()
+        if kommando:
+            print(f"Hørte: '{kommando}'")
+        time.sleep(0.1)
 except KeyboardInterrupt:
     print("\nAvslutter.")
