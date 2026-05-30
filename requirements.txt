@@ -6,3 +6,4 @@ sounddevice
 gpiozero
 rpi-lgpio
 anthropic
+flask
