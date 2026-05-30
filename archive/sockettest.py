@@ -12,7 +12,8 @@ def set_motor(motor_index, duty_cycle):
     print(f"Sent: {message}")
 
 # Example: Vibrate motor 0 at 50% (2048)
-set_motor(0, 2048)
-time.sleep(3)
-# Turn it off
-set_motor(0, 0)
+set_motor(6, 3000)
+time.sleep(10)
+set_motor(6, 0)  # Stop motor 0
+
+#motor_array = [6, 5, 4, 3, 2, 1, 0]
