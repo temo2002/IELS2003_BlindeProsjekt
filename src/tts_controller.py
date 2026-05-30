@@ -38,7 +38,7 @@ def _tts_worker() -> None:
         with wave.open(buf, "wb") as wf:
             _voice.synthesize_wav(tekst, wf)
         buf.seek(0)
-        subprocess.run(["aplay", "-q"], input=buf.read())
+        subprocess.run(["pw-play", "-"], input=buf.read())
 
 
 def trigger_tts(frukt: str, sone: str) -> None:
