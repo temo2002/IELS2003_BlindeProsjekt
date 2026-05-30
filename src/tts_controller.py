@@ -64,6 +64,14 @@ def trigger_tts(frukt: str, sone: str) -> None:
         pass
 
 
+def speak(tekst: str) -> None:
+    """Speak directly, bypassing debounce and cooldown (for command responses)."""
+    try:
+        _tts_queue.put_nowait(tekst)
+    except queue.Full:
+        pass
+
+
 def reset_debounce(aktive_keys: set[tuple]) -> None:
     for key in list(_debounce):
         if key not in aktive_keys:
