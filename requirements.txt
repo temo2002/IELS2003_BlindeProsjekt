@@ -1,5 +1,8 @@
-simplejpeg
 ultralytics
-picamera2
 opencv-python
-flask
+faster-whisper
+piper-tts
+sounddevice
+gpiozero
+rpi-lgpio
+anthropic
