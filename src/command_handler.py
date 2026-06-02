@@ -1,3 +1,5 @@
+"""Kommandotolkning via Claude Haiku API. Tar inn transkribert tale og aktive deteksjoner."""
+
 import os
 import anthropic
 import tts_controller
@@ -17,6 +19,15 @@ _AVSTAND_TEKST = {
 
 
 def tolk(tekst: str, deteksjoner: list[tuple[str, str, str]]) -> str | None:
+    """@brief Send brukerens spørsmål og aktive deteksjoner til Claude, spill av svaret.
+
+    Args:
+        tekst:       Transkribert norsk tale fra brukeren.
+        deteksjoner: Liste av (frukt, horisontal_sone, avstand) fra siste YOLO-frame.
+
+    Returns:
+        Svarteksten fra Claude, eller feilmelding ved API-feil.
+    """
     if deteksjoner:
         synsfeld = ", ".join(
             f"{frukt} {h_sone} ({_AVSTAND_TEKST.get(avstand, avstand)})"

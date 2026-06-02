@@ -1,3 +1,5 @@
+"""Norsk tekst-til-tale via Piper. Kjøres i en dedikert bakgrunnstråd."""
+
 import io
 import wave
 import queue
@@ -26,12 +28,14 @@ _SONE_TEKST = {
 
 
 def init_piper(model_path: Path | str = MODEL_PATH) -> None:
+    """@brief Last inn Piper-modellen og start TTS-arbeidstråden."""
     global _voice
     _voice = PiperVoice.load(str(model_path))
     threading.Thread(target=_tts_worker, daemon=True).start()
 
 
 def _tts_worker() -> None:
+    """@brief Arbeidstråd som syntetiserer og spiller av tekst fra køen."""
     while True:
         tekst = _tts_queue.get()
         buf = io.BytesIO()
@@ -42,6 +46,11 @@ def _tts_worker() -> None:
 
 
 def trigger_tts(frukt: str, sone: str) -> None:
+    """@brief Utløs TTS for en detektert frukt etter debounce og cooldown.
+
+    Krever DEBOUNCE_FRAMES sammenhengende deteksjoner av samme (frukt, sone)
+    og at COOLDOWN_SEC har gått siden forrige gang samme kombinasjon ble sagt.
+    """
     global _sist_sagt, _sist_sagt_tid
 
     key = (frukt, sone)
@@ -65,7 +74,10 @@ def trigger_tts(frukt: str, sone: str) -> None:
 
 
 def speak(tekst: str) -> None:
-    """Speak directly, bypassing debounce and cooldown (for command responses)."""
+    """@brief Spill av tekst direkte, uten debounce eller cooldown.
+
+    Brukes for Claude API-svar der vi alltid vil høre svaret.
+    """
     try:
         _tts_queue.put_nowait(tekst)
     except queue.Full:
@@ -73,6 +85,7 @@ def speak(tekst: str) -> None:
 
 
 def reset_debounce(aktive_keys: set[tuple]) -> None:
+    """@brief Fjern debounce-teller for (frukt, sone)-par som ikke lenger er synlige."""
     for key in list(_debounce):
         if key not in aktive_keys:
             del _debounce[key]

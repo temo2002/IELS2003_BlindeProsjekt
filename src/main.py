@@ -1,3 +1,14 @@
+"""
+Fruktdeteksjon og haptisk navigasjon for blinde og svaksynte.
+
+Detekterer frukt i sanntid med YOLOv8, formidler posisjon via vibrasjonsmotorer
+(UDP -> ESP32 -> PCA9685) og norsk tale (Piper TTS). Brukeren kan stille
+spørsmål via GPIO-knapp (Whisper STT -> Claude Haiku API).
+Flask-dashboard tilgjengelig på port 5000.
+
+Kjøring: python3 src/main.py
+"""
+
 import time
 import threading
 import cv2
@@ -16,12 +27,13 @@ sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 _motor_states = [0] * 7
 
 def set_motor_smart(index: int, value: int) -> None:
-    """Send UDP kun hvis tilstanden endres."""
+    """@brief Send UDP-pakke til ESP32 kun hvis motortilstanden faktisk endres."""
     if _motor_states[index] != value:
         sock.sendto(f"{index},{value}".encode(), (ESP32_IP, UDP_PORT))
         _motor_states[index] = value
 
 def set_all_motors(value: int) -> None:
+    """@brief Sett alle 7 motorer til samme verdi."""
     for i in range(7):
         set_motor_smart(i, value)
 
@@ -43,7 +55,10 @@ PROCESS_EVERY_N = 2  # Kjør YOLO hvert andre frame
 # --- Posisjonsberegning ---
 
 def horisontal_sone(cx: float) -> tuple[str, str]:
-    """Returner (tts_sone, motor_sone) basert på x-senter."""
+    """@brief Returner (tts_tekst, motor_sone) basert på fruktens x-senter i bildet.
+
+    Bildet deles i fem verbale soner og tre motorsoner (venstre/midt/hoyre).
+    """
     rel = cx / CAM_W
     if rel < 0.18:
         return "langt til venstre", "venstre"
@@ -57,7 +72,11 @@ def horisontal_sone(cx: float) -> tuple[str, str]:
         return "langt til høyre", "hoyre"
 
 def avstand_fra_boks(x1: float, y1: float, x2: float, y2: float) -> str:
-    """Estimerer avstand fra boksens areal relativt til bildet."""
+    """@brief Estimer avstand basert på boksens areal relativt til bildeflaten.
+
+    Returnerer "naert", "middels" eller "langt". Krever at kameraplassering
+    er konsistent – nøyaktigheten reduseres ved delvis skjulte objekter.
+    """
     rel_areal = ((x2 - x1) * (y2 - y1)) / (CAM_W * CAM_H)
     if rel_areal > 0.12:
         return "naert"
@@ -67,6 +86,7 @@ def avstand_fra_boks(x1: float, y1: float, x2: float, y2: float) -> str:
         return "langt"
 
 def motor_fra_cx(cx: float) -> int:
+    """@brief Konverter x-pikselposisjon til motorindeks (0–6)."""
     idx = int(cx // SEGMENT_W)
     return max(0, min(6, idx))
 
@@ -148,6 +168,7 @@ def api_status():
     return jsonify(system_state)
 
 def generate_frames():
+    """@brief Generator som streamer JPEG-frames til Flask video-endepunktet."""
     while True:
         with frame_lock:
             if output_frame is None:
@@ -184,7 +205,7 @@ try:
             print("Feil: Klarte ikke å lese fra kamera.")
             break
 
-        # --- STT HAR PRIORITET ---
+        # STT har prioritet: stopp vibrasjon og hopp over YOLO mens brukeren snakker
         if stt_controller.is_active():
             set_all_motors(0)
             if stt_controller.is_recording():
@@ -198,7 +219,7 @@ try:
             time.sleep(0.03)
             continue
 
-        # --- Sjekk for ferdig STT-kommando ---
+        # Hent ferdig transkribert kommando fra STT-kø (non-blocking)
         kommando = stt_controller.get_command()
         if kommando:
             print(f"[STT] '{kommando}'")
@@ -208,7 +229,7 @@ try:
                 system_state["claude_response"] = svar
             system_state["status"] = "Normal drift"
 
-        # --- YOLO hvert N-te frame ---
+        # Kjør YOLO hvert N-te frame for å redusere CPU-last
         frame_count += 1
         if frame_count % PROCESS_EVERY_N == 0:
             results = model(frame, imgsz=320, verbose=False)
@@ -239,6 +260,7 @@ try:
 
                 tts_controller.trigger_tts(frukt, motor_sone)
 
+            # Fjern debounce-teller for objekter som ikke lenger er synlige
             tts_controller.reset_debounce(active_tts_keys)
 
             for i in range(NUM_MOTORS):
@@ -253,7 +275,6 @@ try:
                 system_state["last_detection"] = "Ingen"
                 system_state["action_advice"] = "Søker etter frukt..."
 
-        # --- Oppdater dashboard ---
         if annotated is not None:
             with frame_lock:
                 output_frame = cv2.resize(annotated, (640, 360))
