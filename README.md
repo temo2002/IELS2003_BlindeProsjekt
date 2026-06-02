@@ -132,7 +132,7 @@ sudo systemctl restart bluetooth
 
 ```bash
 source ~/Documents/ielsvenv/bin/activate
-python3 src/UDP_Detection_test.py
+python3 src/main.py
 ```
 
 Dashboard tilgjengelig på `http://<rpi-ip>:5000` mens systemet kjører.
