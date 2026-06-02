@@ -63,8 +63,6 @@ BlindeProsjekt/
 │   ├── tts_controller.py           # Piper TTS med kø og cooldown
 │   ├── stt_controller.py           # Whisper STT med GPIO-knapp
 │   ├── command_handler.py          # Claude API kommandotolkning
-│   ├── tts_test.py                 # Isolert TTS-test
-│   ├── stt_test.py                 # Isolert STT-test
 │   └── models/
 │       └── no_NO-talesyntese-medium.onnx.json
 ├── docs/
